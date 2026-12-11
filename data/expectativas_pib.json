@@ -2,7 +2,7 @@
   "metadata": {
     "fuente": "BCB — EEE",
     "descripcion": "Crecimiento del PIB esperado (var. anual acumulada) para el año siguiente y el año actual",
-    "ultimo_dato": "Oct 2026"
+    "ultimo_dato": "Nov 2026"
   },
   "series_siguiente": [
     {
@@ -438,14 +438,6 @@
       "mediana": -2.08,
       "decil1": -3.0,
       "decil9": 1.13
-    },
-    {
-      "survey_month": "2026-01",
-      "label": "Ene 2026",
-      "target": "Año 2026",
-      "mediana": 0.05,
-      "decil1": -2.07,
-      "decil9": 2.0
     },
     {
       "survey_month": "2026-02",

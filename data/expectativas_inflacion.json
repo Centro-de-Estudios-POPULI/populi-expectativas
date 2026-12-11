@@ -4,7 +4,7 @@
     "url": "https://www.bcb.gob.bo/?q=resultados-encuestas",
     "descripcion": "Tasa de inflación interanual (a 12 meses) esperada para diciembre del año siguiente y del año actual",
     "nota": "Cada mes presenta la expectativa de los encuestados sobre la inflación al cierre del próximo año y del año en curso",
-    "ultimo_dato": "Oct 2026",
+    "ultimo_dato": "Nov 2026",
     "total_observaciones": 34
   },
   "series_siguiente": [
@@ -249,16 +249,6 @@
       "respuestas": 35
     },
     {
-      "survey_month": "2026-01",
-      "label": "Ene 2026",
-      "target": "Dic 2027",
-      "mediana": 12.57,
-      "media": 12.68,
-      "decil1": 5.18,
-      "decil9": 20.0,
-      "respuestas": 29
-    },
-    {
       "survey_month": "2026-02",
       "label": "Feb 2026",
       "target": "Dic 2027",
@@ -347,6 +337,16 @@
       "decil1": 5.12,
       "decil9": 14.1,
       "respuestas": 24
+    },
+    {
+      "survey_month": "2026-11",
+      "label": "Nov 2026",
+      "target": "Dic 2027",
+      "mediana": 9.25,
+      "media": 10.06,
+      "decil1": 6.55,
+      "decil9": 15.0,
+      "respuestas": 22
     }
   ],
   "series_actual": [
@@ -591,16 +591,6 @@
       "respuestas": 35
     },
     {
-      "survey_month": "2026-01",
-      "label": "Ene 2026",
-      "target": "Dic 2026",
-      "mediana": 18.0,
-      "media": 16.92,
-      "decil1": 9.48,
-      "decil9": 22.96,
-      "respuestas": 29
-    },
-    {
       "survey_month": "2026-02",
       "label": "Feb 2026",
       "target": "Dic 2026",
@@ -689,6 +679,16 @@
       "decil1": 5.88,
       "decil9": 11.56,
       "respuestas": 25
+    },
+    {
+      "survey_month": "2026-11",
+      "label": "Nov 2026",
+      "target": "Dic 2026",
+      "mediana": 9.22,
+      "media": 8.84,
+      "decil1": 3.76,
+      "decil9": 11.0,
+      "respuestas": 23
     }
   ]
 }

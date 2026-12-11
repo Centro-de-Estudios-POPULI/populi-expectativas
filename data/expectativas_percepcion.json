@@ -2,7 +2,7 @@
   "metadata": {
     "fuente": "BCB — EEE",
     "descripcion": "Índice de Percepción Económica, Situación Actual y Situación Futura",
-    "ultimo_dato": "Oct 2026"
+    "ultimo_dato": "Nov 2026"
   },
   "series": [
     {
@@ -174,13 +174,6 @@
       "isf": 34.3
     },
     {
-      "survey_month": "2026-01",
-      "label": "Ene 2026",
-      "ipe": 30.4,
-      "isa": 13.8,
-      "isf": 48.3
-    },
-    {
       "survey_month": "2026-02",
       "label": "Feb 2026",
       "ipe": 67.25,
@@ -242,6 +235,13 @@
       "ipe": -8.17,
       "isa": 0.0,
       "isf": -16.0
+    },
+    {
+      "survey_month": "2026-11",
+      "label": "Nov 2026",
+      "ipe": 17.39,
+      "isa": 17.39,
+      "isf": 17.39
     }
   ]
 }

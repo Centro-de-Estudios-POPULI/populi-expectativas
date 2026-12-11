@@ -2,7 +2,7 @@
   "metadata": {
     "fuente": "BCB — EEE",
     "descripcion": "Reservas Internacionales Netas esperadas (MM $us) para diciembre del año siguiente y del año actual",
-    "ultimo_dato": "Oct 2026"
+    "ultimo_dato": "Nov 2026"
   },
   "series_siguiente": [
     {
@@ -150,14 +150,6 @@
       "decil9": 5000.0
     },
     {
-      "survey_month": "2026-01",
-      "label": "Ene 2026",
-      "target": "Dic 2027",
-      "mediana": 5160.0,
-      "decil1": 3668.0,
-      "decil9": 8000.0
-    },
-    {
       "survey_month": "2026-02",
       "label": "Feb 2026",
       "target": "Dic 2027",
@@ -228,6 +220,14 @@
       "mediana": 4525.0,
       "decil1": 3830.0,
       "decil9": 6350.0
+    },
+    {
+      "survey_month": "2026-11",
+      "label": "Nov 2026",
+      "target": "Dic 2027",
+      "mediana": 5000.0,
+      "decil1": 3340.0,
+      "decil9": 6900.0
     }
   ],
   "series_actual": [
@@ -424,14 +424,6 @@
       "decil9": 3570.0
     },
     {
-      "survey_month": "2026-01",
-      "label": "Ene 2026",
-      "target": "Dic 2026",
-      "mediana": 4400.0,
-      "decil1": 3400.0,
-      "decil9": 6600.0
-    },
-    {
       "survey_month": "2026-02",
       "label": "Feb 2026",
       "target": "Dic 2026",
@@ -502,6 +494,14 @@
       "mediana": 4200.0,
       "decil1": 3640.0,
       "decil9": 5000.0
+    },
+    {
+      "survey_month": "2026-11",
+      "label": "Nov 2026",
+      "target": "Dic 2026",
+      "mediana": 4200.0,
+      "decil1": 3866.0,
+      "decil9": 4840.0
     }
   ]
 }
