@@ -150,6 +150,62 @@
       "decil9": 5000.0
     },
     {
+      "survey_month": "2025-07",
+      "label": "Jul 2025",
+      "target": "Dic 2026",
+      "mediana": 3000.0,
+      "decil1": 1840.0,
+      "decil9": 5080.0
+    },
+    {
+      "survey_month": "2025-08",
+      "label": "Ago 2025",
+      "target": "Dic 2026",
+      "mediana": 3200.0,
+      "decil1": 1950.0,
+      "decil9": 4500.0
+    },
+    {
+      "survey_month": "2025-09",
+      "label": "Sep 2025",
+      "target": "Dic 2026",
+      "mediana": 3100.0,
+      "decil1": 1874.0,
+      "decil9": 4086.0
+    },
+    {
+      "survey_month": "2025-10",
+      "label": "Oct 2025",
+      "target": "Dic 2026",
+      "mediana": 3500.0,
+      "decil1": 2051.0,
+      "decil9": 5350.0
+    },
+    {
+      "survey_month": "2025-11",
+      "label": "Nov 2025",
+      "target": "Dic 2026",
+      "mediana": 4000.0,
+      "decil1": 3326.0,
+      "decil9": 5580.0
+    },
+    {
+      "survey_month": "2025-12",
+      "label": "Dic 2025",
+      "target": "Dic 2026",
+      "mediana": 3850.0,
+      "decil1": 3000.0,
+      "decil9": 5570.0
+    },
+    {
+      "survey_month": "2026-01",
+      "label": "Ene 2026",
+      "target": "Dic 2027",
+      "mediana": 5160.0,
+      "decil1": 3668.0,
+      "decil9": 8000.0
+    },
+    {
       "survey_month": "2026-02",
       "label": "Feb 2026",
       "target": "Dic 2027",
@@ -422,6 +478,14 @@
       "mediana": 3254.0,
       "decil1": 2930.0,
       "decil9": 3570.0
+    },
+    {
+      "survey_month": "2026-01",
+      "label": "Ene 2026",
+      "target": "Dic 2026",
+      "mediana": 4400.0,
+      "decil1": 3400.0,
+      "decil9": 6600.0
     },
     {
       "survey_month": "2026-02",

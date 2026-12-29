@@ -1,9 +1,21 @@
 """
 Scraper: Encuesta Mensual de Expectativas Económicas — BCB
 Descarga PDFs mensuales, extrae todas las variables y genera JSONs.
+
+Lo que ya hizo perder meses o datos (29-dic-2026) y se cuida:
+- El listado del BCB muestra 10 informes por página: se recorren todas (faltaba enero de 2026).
+- Los rótulos cambian: en noviembre de 2026 «(var. anual acumulada)» pasó a «(variación anual
+  acumulada)» y el PIB de ese mes quedó afuera. Si el último informe no trae una variable que el
+  anterior sí traía, la corrida avisa en rojo después de guardar.
+- Las llamadas «**» pegadas a una cifra (las reservas de julio a diciembre de 2025).
+- La serie no encoge: un mes publicado que hoy no se pudo bajar o leer se conserva.
+- En enero de 2026 y de enero a marzo de 2025 la encuesta preguntó por el PIB del año anterior y
+  el del año en curso, no por el del siguiente: esos meses faltan en «año siguiente» porque el BCB
+  no los preguntó.
+- Enero y febrero de 2024 traen la percepción sólo en el cuadro histórico de la página 2.
 """
 
-import requests, re, os, json, sys
+import datetime, requests, re, os, json, sys
 from pathlib import Path
 import pdfplumber
 
@@ -32,21 +44,22 @@ FALLBACK_URLS = {
 
 
 def discover_pdfs(years):
-    """Discover PDF URLs from the BCB search page."""
+    """Direcciones de los PDF en el buscador del BCB, página por página (muestra 10 por vez)."""
     urls = {}
     for year in years:
-        r = requests.get(SEARCH_URL, params={
-            "field_fecha_eee_value[value][year]": str(year),
-            "q": "resultados-encuestas",
-        }, timeout=30)
-        found = re.findall(
-            rf'href="({re.escape(BASE_URL)}/webdocs/24_resultados_encuestas/[^"]*\.pdf)"',
-            r.text,
-        )
-        seen = set()
-        for url in found:
-            if url not in seen:
-                seen.add(url)
+        for page in range(6):
+            r = requests.get(SEARCH_URL, params={
+                "field_fecha_eee_value[value][year]": str(year),
+                "q": "resultados-encuestas", "page": page,
+            }, timeout=30)
+            found = re.findall(
+                rf'href="({re.escape(BASE_URL)}/webdocs/24_resultados_encuestas/[^"]*\.pdf)"',
+                r.text,
+            )
+            nuevas = [u for u in dict.fromkeys(found) if u not in urls]
+            if not nuevas:
+                break
+            for url in nuevas:
                 urls[url] = year
     for (y, m), url in FALLBACK_URLS.items():
         if y in years:
@@ -105,9 +118,12 @@ def extract_survey_date(text):
     return year, month
 
 
+VAR = r"var(?:\.|iaci.n)"       # «var. anual» o «variación anual», según el informe
+
+
 def extract_row(text, row_pattern):
     """Extract Mediana, Media, Moda, Desv, Coef, D1, D9, Resp from a data row."""
-    pattern = row_pattern + r"\s+([\d,.\-]+)\s+([\d,.\-]+)\s+([\d,.\-]+)\s+([\d,.\-]+)\s+([\d,.\-]+)\s+([\d,.\-]+)\s+([\d,.\-]+)\s+(\d+)"
+    pattern = row_pattern + r"\s+([\d,.\-]+)\**" * 7 + r"\s+(\d+)"      # «1.112**»: la cifra lleva una llamada
     m = re.search(pattern, text)
     if not m:
         return None
@@ -135,17 +151,17 @@ def extract_all_variables(text, survey_year, survey_month):
     # --- Inflación ---
     # Var mensual del mes de la encuesta
     mes_name_pattern = r"(?:Enero|Febrero|Marzo|Abril|Mayo|Junio|Julio|Agosto|Septiembre|Octubre|Noviembre|Diciembre)"
-    var_mensual = extract_row(text, rf"{mes_name_pattern}\s+{survey_year}\s+\(var\.\s*mensual\)")
+    var_mensual = extract_row(text, rf"{mes_name_pattern}\s+{survey_year}\s+\({VAR}\s*mensual\)")
     if var_mensual:
         result["inflacion_mensual"] = var_mensual
 
     # Dic año actual (var. 12 meses)
-    dic_actual = extract_row(text, rf"Diciembre\s+{survey_year}\s+\(var\.\s*12\s*meses\)")
+    dic_actual = extract_row(text, rf"Diciembre\s+{survey_year}\s+\({VAR}\s*12\s*meses\)")
     if dic_actual:
         result["inflacion_dic_actual"] = dic_actual
 
     # Dic año siguiente (var. 12 meses) — SERIE PRINCIPAL
-    dic_next = extract_row(text, rf"Diciembre\s+{target_year}\s+\(var\.\s*12\s*meses\)")
+    dic_next = extract_row(text, rf"Diciembre\s+{target_year}\s+\({VAR}\s*12\s*meses\)")
     if dic_next:
         result["inflacion_dic_siguiente"] = dic_next
         result["inflacion_dic_siguiente"]["target"] = f"Dic {target_year}"
@@ -161,11 +177,11 @@ def extract_all_variables(text, survey_year, survey_month):
         result["tipo_cambio_dic_siguiente"]["target"] = f"Dic {target_year}"
 
     # --- PIB ---
-    pib_actual = extract_row(text, rf"(?:Año|A.o)\s+{survey_year}\s+\(var\.\s*anual\s+acumulada\)")
+    pib_actual = extract_row(text, rf"(?:Año|A.o)\s+{survey_year}\s+\({VAR}\s*anual\s+acumulada\)")
     if pib_actual:
         result["pib_actual"] = pib_actual
 
-    pib_next = extract_row(text, rf"(?:Año|A.o)\s+{target_year}\s+\(var\.\s*anual\s+acumulada\)")
+    pib_next = extract_row(text, rf"(?:Año|A.o)\s+{target_year}\s+\({VAR}\s*anual\s+acumulada\)")
     if pib_next:
         result["pib_siguiente"] = pib_next
         result["pib_siguiente"]["target"] = f"Año {target_year}"
@@ -222,6 +238,16 @@ def extract_all_variables(text, survey_year, survey_month):
     return result
 
 
+def completar_percepcion(data, cuadro):
+    """Si la página 1 no trae los índices, la última columna del cuadro histórico es el mes de la encuesta."""
+    for clave in ("ipe", "isa", "isf"):
+        if clave not in data:
+            # sólo hasta el fin del renglón: el siguiente empieza con el número de la nota al pie
+            m = re.search(rf"\({clave.upper()}\)((?: +-?\d+(?:,\d+)?)+)", cuadro)
+            if m:
+                data[clave] = parse_number(m.group(1).split()[-1])
+
+
 def process_all_pdfs(pdf_paths):
     """Process all PDFs and return list of extracted data."""
     all_data = []
@@ -231,6 +257,7 @@ def process_all_pdfs(pdf_paths):
         try:
             pdf = pdfplumber.open(fp)
             text = pdf.pages[0].extract_text()
+            cuadro = pdf.pages[1].extract_text() if len(pdf.pages) > 1 else ""
             pdf.close()
         except Exception as e:
             print(f"  Error leyendo {fp.name}: {e}")
@@ -246,6 +273,7 @@ def process_all_pdfs(pdf_paths):
         seen.add(key)
 
         data = extract_all_variables(text, year, month)
+        completar_percepcion(data, cuadro or "")
         if data.get("inflacion_dic_siguiente"):
             all_data.append(data)
             print(f"  OK: {data['label']}")
@@ -254,6 +282,27 @@ def process_all_pdfs(pdf_paths):
 
     all_data.sort(key=lambda x: x["survey_month"])
     return all_data
+
+
+def conservar_publicado(all_data):
+    """La serie no encoge: los meses ya publicados que hoy no se leyeron quedan como estaban."""
+    ruta = DATA_DIR / "expectativas_all.json"
+    previos = json.loads(ruta.read_text(encoding="utf-8"))["data"] if ruta.exists() else []
+    leidos = {d["survey_month"] for d in all_data}
+    conservados = [d for d in previos if d["survey_month"] not in leidos]
+    if conservados:
+        print(f"::warning::se conservan {len(conservados)} meses que hoy no se leyeron: {[d['label'] for d in conservados]}")
+    return sorted(all_data + conservados, key=lambda d: d["survey_month"])
+
+
+def variables_perdidas(all_data):
+    """Lo que traía el penúltimo informe y no trae el último: casi siempre es un rótulo que cambió."""
+    ultimo, anterior = all_data[-1], all_data[-2]
+    mes = ultimo["survey_month"][5:]
+    no_se_pregunta = {"pib_siguiente", "balance_fiscal_siguiente"} if mes in ("01", "02", "03") else set()
+    if mes == "01":
+        no_se_pregunta.add("desocupacion_dic_siguiente")
+    return sorted(set(anterior) - set(ultimo) - no_se_pregunta)
 
 
 def build_series_json(all_data):
@@ -458,7 +507,7 @@ def build_series_json(all_data):
 
 def main():
     start_year = int(sys.argv[1]) if len(sys.argv) > 1 else 2024
-    end_year = 2026
+    end_year = datetime.date.today().year
     years = list(range(start_year, end_year + 1))
 
     print(f"Buscando PDFs para años {years}...")
@@ -472,9 +521,14 @@ def main():
     print("Extrayendo datos...")
     all_data = process_all_pdfs(paths)
     print(f"  {len(all_data)} observaciones extraídas")
+    all_data = conservar_publicado(all_data)
 
     print("Generando JSONs...")
     build_series_json(all_data)
+    perdidas = variables_perdidas(all_data)
+    if perdidas:
+        print(f"::error::{all_data[-1]['label']} no trae {perdidas}, que {all_data[-2]['label']} sí traía: revisar el rótulo en el PDF")
+        sys.exit(1)
     print("Listo.")
 
 

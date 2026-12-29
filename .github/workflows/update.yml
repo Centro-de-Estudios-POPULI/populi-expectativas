@@ -23,7 +23,9 @@ jobs:
       - name: Ejecutar scraper
         run: python scraper/scrape_eee.py
 
+      # También si el lector avisa en rojo: lo que sí leyó se publica.
       - name: Commit y push si hay cambios
+        if: ${{ !cancelled() }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"

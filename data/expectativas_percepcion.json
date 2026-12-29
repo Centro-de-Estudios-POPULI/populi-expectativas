@@ -8,16 +8,16 @@
     {
       "survey_month": "2024-01",
       "label": "Ene 2024",
-      "ipe": null,
-      "isa": null,
-      "isf": null
+      "ipe": -44.3,
+      "isa": -62.1,
+      "isf": -24.1
     },
     {
       "survey_month": "2024-02",
       "label": "Feb 2024",
-      "ipe": null,
-      "isa": null,
-      "isf": null
+      "ipe": -51.2,
+      "isa": -58.6,
+      "isf": -43.3
     },
     {
       "survey_month": "2024-03",
@@ -172,6 +172,13 @@
       "ipe": 7.0,
       "isa": -17.1,
       "isf": 34.3
+    },
+    {
+      "survey_month": "2026-01",
+      "label": "Ene 2026",
+      "ipe": 30.4,
+      "isa": 13.8,
+      "isf": 48.3
     },
     {
       "survey_month": "2026-02",

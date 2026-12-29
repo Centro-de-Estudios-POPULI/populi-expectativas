@@ -198,6 +198,14 @@
       "decil9": 13.87
     },
     {
+      "survey_month": "2026-01",
+      "label": "Ene 2026",
+      "target": "Dic 2027",
+      "mediana": 9.45,
+      "decil1": 7.69,
+      "decil9": 12.33
+    },
+    {
       "survey_month": "2026-02",
       "label": "Feb 2026",
       "target": "Dic 2027",
@@ -470,6 +478,14 @@
       "mediana": 6.96,
       "decil1": 6.96,
       "decil9": 6.96
+    },
+    {
+      "survey_month": "2026-01",
+      "label": "Ene 2026",
+      "target": "Dic 2026",
+      "mediana": 9.0,
+      "decil1": 6.96,
+      "decil9": 11.7
     },
     {
       "survey_month": "2026-02",

@@ -5,7 +5,7 @@
     "descripcion": "Tasa de inflación interanual (a 12 meses) esperada para diciembre del año siguiente y del año actual",
     "nota": "Cada mes presenta la expectativa de los encuestados sobre la inflación al cierre del próximo año y del año en curso",
     "ultimo_dato": "Nov 2026",
-    "total_observaciones": 34
+    "total_observaciones": 35
   },
   "series_siguiente": [
     {
@@ -247,6 +247,16 @@
       "decil1": 7.72,
       "decil9": 33.14,
       "respuestas": 35
+    },
+    {
+      "survey_month": "2026-01",
+      "label": "Ene 2026",
+      "target": "Dic 2027",
+      "mediana": 12.57,
+      "media": 12.68,
+      "decil1": 5.18,
+      "decil9": 20.0,
+      "respuestas": 29
     },
     {
       "survey_month": "2026-02",
@@ -589,6 +599,16 @@
       "decil1": 19.86,
       "decil9": 23.6,
       "respuestas": 35
+    },
+    {
+      "survey_month": "2026-01",
+      "label": "Ene 2026",
+      "target": "Dic 2026",
+      "mediana": 18.0,
+      "media": 16.92,
+      "decil1": 9.48,
+      "decil9": 22.96,
+      "respuestas": 29
     },
     {
       "survey_month": "2026-02",

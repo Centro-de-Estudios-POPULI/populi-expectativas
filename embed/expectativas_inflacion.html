@@ -185,10 +185,10 @@
       document.getElementById('panel').innerHTML =
         PM.pb(COL.mediana, T('Mediana', 'Median'), PM.pct(d.mediana, 1), T(
           'En <strong>' + mes + '</strong>, la expectativa mediana de inflación interanual para <strong>' + meta + '</strong> es ' + med +
-          (a ? ', ' + (dMed >= 0 ? 'subiendo ' : 'bajando ') + PM.dt(COL.mediana, PM.num(Math.abs(dMed), 1) + ' pp') + ' respecto a ' + PM.fecha(a.survey_month) : '') +
+          (!a ? '' : Math.abs(dMed) < 0.05 ? ', sin cambios respecto a ' + PM.fecha(a.survey_month) : ', ' + (dMed > 0 ? 'subiendo ' : 'bajando ') + PM.dt(COL.mediana, PM.num(Math.abs(dMed), 1) + ' pp') + ' respecto a ' + PM.fecha(a.survey_month)) +
           '. Basada en ' + d.respuestas + ' respuestas.',
           'In <strong>' + mes + '</strong>, the median expectation of year-on-year inflation for <strong>' + meta + '</strong> is ' + med +
-          (a ? ', ' + (dMed >= 0 ? 'up ' : 'down ') + PM.dt(COL.mediana, PM.num(Math.abs(dMed), 1) + ' pp') + ' from ' + PM.fecha(a.survey_month) : '') +
+          (!a ? '' : Math.abs(dMed) < 0.05 ? ', unchanged from ' + PM.fecha(a.survey_month) : ', ' + (dMed > 0 ? 'up ' : 'down ') + PM.dt(COL.mediana, PM.num(Math.abs(dMed), 1) + ' pp') + ' from ' + PM.fecha(a.survey_month)) +
           '. Based on ' + d.respuestas + ' responses.')) +
         PM.pb(COL.decil9, T('Decil 9 · Pesimistas', 'Decile 9 · Pessimists'), PM.pct(d.decil9, 1), T('El 10% más pesimista espera al menos ' + d9 + ' para ' + meta + '.', 'The most pessimistic 10% expect at least ' + d9 + ' for ' + meta + '.')) +
         PM.pb(COL.decil1, T('Decil 1 · Optimistas', 'Decile 1 · Optimists'), PM.pct(d.decil1, 1), T('El 10% más optimista espera no más de ' + d1 + '.', 'The most optimistic 10% expect no more than ' + d1 + '.')) +

@@ -317,7 +317,7 @@ function buildHeroKPIs(){
   if(DATA.inflacion){
     const s = DATA.inflacion.series_siguiente;
     const last = s[s.length-1];
-    items.push({ lbl:'Inflación esperada', val:last.mediana.toFixed(1)+'%', sub:'Mediana · '+last.target, color:'#005F73' });
+    items.push({ lbl:'Inflación esperada', val:last.mediana.toFixed(1)+'%', sub:'Mediana · '+last.target, color:'#94D2BD' });
   }
   if(DATA.tc){
     const s = DATA.tc.series_siguiente;
@@ -332,7 +332,7 @@ function buildHeroKPIs(){
   if(DATA.rin){
     const s = DATA.rin.series_siguiente;
     const last = s[s.length-1];
-    items.push({ lbl:'RIN esperadas', val:'$'+Math.round(last.mediana).toLocaleString()+' MM', sub:'Mediana · '+last.target, color:'#005F73' });
+    items.push({ lbl:'RIN esperadas', val:'$'+Math.round(last.mediana).toLocaleString()+' MM', sub:'Mediana · '+last.target, color:'#94D2BD' });
   }
   if(DATA.percepcion){
     const s = DATA.percepcion.series.filter(d => d.ipe != null);
@@ -378,6 +378,9 @@ function buildAllSections(){
   if(DATA.pib) main.appendChild(buildPIBSection());
   if(DATA.rin) main.appendChild(buildRINSection());
   if(DATA.percepcion) main.appendChild(buildPercepcionSection());
+
+  // los colores de los botones se ponen cuando la sección ya está en la página (antes no los encontraba)
+  Object.keys(COLORS_MAP).forEach(k => syncPills(k, COLORS_MAP[k]));
 
   window.addEventListener('resize', () => {
     Object.keys(charts).forEach(k => { if(charts[k]) charts[k].resize(); });
@@ -531,7 +534,7 @@ function buildInflacionPanel(S, idx){
   const panel = el('div','panel');
   const hd = el('div','panel-hd');
   hd.style.background = dk() ? '#1A1A2E' : '#1E1B4B';
-  hd.innerHTML = `<span class="panel-hd-t">Lectura del indicador</span><span class="panel-hd-d" style="color:#005F73;background:rgba(0,95,115,.15)">${S[idx].label}</span>`;
+  hd.innerHTML = `<span class="panel-hd-t">Lectura del indicador</span><span class="panel-hd-d" style="color:#fff;background:rgba(255,255,255,.16)">${S[idx].label}</span>`;
   panel.appendChild(hd);
   const body = el('div','panel-body');
   body.innerHTML = inflacionPanelHTML(S, idx);
@@ -561,7 +564,7 @@ function inflacionPanelHTML(S, idx){
   return `
     <div class="pb"><div class="pb-lbl" style="color:#005F73;background:rgba(0,95,115,.08);border-left-color:#005F73">Mediana</div>
     <div class="pb-val" style="color:#005F73">${d.mediana.toFixed(1)}%</div>
-    <p class="pb-desc">En <strong>${d.label}</strong>, expectativa mediana para <strong>${d.target}</strong>${prev?`, ${dMed>=0?'subiendo':'bajando'} ${Math.abs(dMed).toFixed(2)} pp`:''}.${d.respuestas ? ' Basada en '+d.respuestas+' respuestas.' : ''}</p></div>
+    <p class="pb-desc">En <strong>${d.label}</strong>, expectativa mediana para <strong>${d.target}</strong>${prev?(Math.abs(dMed)<0.005?', sin cambios':`, ${dMed>0?'subiendo':'bajando'} ${Math.abs(dMed).toFixed(2)} pp`):''}.${d.respuestas ? ' Basada en '+d.respuestas+' respuestas.' : ''}</p></div>
     <div class="pb"><div class="pb-lbl" style="color:#C71E1D;background:rgba(199,30,29,.08);border-left-color:#C71E1D">D9 · Pesimistas</div>
     <div class="pb-val" style="color:#C71E1D">${d.decil9.toFixed(1)}%</div>
     <p class="pb-desc">El 10% más pesimista espera al menos <strong>${d.decil9.toFixed(1)}%</strong> de inflación.</p></div>
@@ -708,7 +711,7 @@ function buildPIBSection(){
   setTimeout(() => {
     charts.pib = echarts.init(chartDiv);
     refreshPIBView();
-    charts.pib.on('click', p => { if(p.dataIndex!==undefined) updateGenericPanel('pib', getS('pib'), p.dataIndex, '#0A9396', v=>v.toFixed(2)+'%', pibAnalysis); });
+    charts.pib.on('click', p => { const S = getS('pib'), i = S.findIndex(x => x.label === p.name); if(i >= 0) updateGenericPanel('pib', S, i, '#0A9396', v=>v.toFixed(2)+'%', pibAnalysis); });
   }, 200);
   return sec;
 }
@@ -730,8 +733,22 @@ function refreshPIBView(){
   if(charts.pib) rebuildPIBChart(dk());
 }
 
+// Un mes que la encuesta no preguntó queda como hueco (antes el eje lo salteaba y la línea lo unía)
+function conHuecos(S){
+  const por = {}; S.forEach(x => { por[x.survey_month] = x; });
+  const MES = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+  const fin = S[S.length-1].survey_month, out = [];
+  let [y, m] = S[0].survey_month.split('-').map(Number);
+  for(;;){
+    const k = `${y}-${String(m).padStart(2,'0')}`;
+    out.push(por[k] || { survey_month:k, label:`${MES[m-1]} ${y}`, mediana:null, decil1:null, decil9:null });
+    if(k >= fin) return out;
+    if(++m > 12){ m = 1; y++; }
+  }
+}
+
 function rebuildPIBChart(d){
-  const S = getS('pib');
+  const S = conHuecos(getS('pib'));
   const labels = S.map(s => s.label);
   const keys = activeKeys.pib;
   const series = [];
@@ -746,6 +763,7 @@ function rebuildPIBChart(d){
     if(!valid.length) return '';
     const idx = valid[0].dataIndex;
     let html = `<div style="font-weight:700;margin-bottom:6px;color:#E9D8A6">${valid[0].axisValue}</div>`;
+    if(S[idx].mediana == null) return html + '<div style="font-size:11px">La encuesta no preguntó por este horizonte</div>';
     html += `<div style="font-size:10px;color:#64748B;margin-bottom:6px">Expectativa para ${S[idx].target}</div>`;
     valid.forEach(p => { html += tooltipLine(p, v => v.toFixed(2)+'%'); });
     return html;
@@ -946,7 +964,7 @@ function buildPercepcionPanel(S, idx){
   const panel = el('div','panel');
   const hd = el('div','panel-hd');
   hd.style.background = dk() ? '#2A1A2E' : '#831843';
-  hd.innerHTML = `<span class="panel-hd-t">Lectura del indicador</span><span class="panel-hd-d" style="color:#DB2777;background:rgba(219,39,119,.15)">${S[idx].label}</span>`;
+  hd.innerHTML = `<span class="panel-hd-t">Lectura del indicador</span><span class="panel-hd-d" style="color:#fff;background:rgba(255,255,255,.16)">${S[idx].label}</span>`;
   panel.appendChild(hd);
   const body = el('div','panel-body');
   body.innerHTML = percepcionPanelHTML(S, idx);
@@ -969,20 +987,20 @@ function percepcionPanelHTML(S, idx){
   const brecha = d.isf - d.isa;
   let analysis;
   if(d.ipe > 30) analysis = `IPE de <strong>${fmtP(d.ipe)}</strong>: percepción <strong>muy positiva</strong>. Los especialistas ven mejoras sustanciales en la economía. El ISF de ${fmtP(d.isf)} indica optimismo sobre el futuro.`;
-  else if(d.ipe > 0) analysis = `IPE de <strong>${fmtP(d.ipe)}</strong>: percepción <strong>positiva</strong>, un cambio notable respecto al pesimismo previo. La brecha ISF–ISA de ${fmtP(brecha)} pp ${brecha > 0 ? 'sugiere mayor optimismo sobre el futuro' : 'sugiere cautela sobre la situación futura'}.`;
+  else if(d.ipe > 0) analysis = `IPE de <strong>${fmtP(d.ipe)}</strong>: percepción <strong>positiva</strong>, un cambio notable respecto al pesimismo previo. La brecha ISF–ISA de ${fmtP(brecha)} pp ${Math.abs(brecha) < 0.05 ? 'dice que ven igual el presente y el futuro' : brecha > 0 ? 'sugiere mayor optimismo sobre el futuro' : 'sugiere cautela sobre la situación futura'}.`;
   else if(d.ipe > -50) analysis = `IPE de <strong>${fmtP(d.ipe)}</strong>: percepción <strong>negativa moderada</strong>. La mayoría de especialistas percibe deterioro económico, aunque sin llegar a niveles de pesimismo extremo.`;
   else analysis = `IPE de <strong>${fmtP(d.ipe)}</strong>: percepción <strong>muy negativa</strong>. Pesimismo generalizado entre los especialistas. El ISA de ${fmtP(d.isa)} refleja una valoración particularmente crítica de la coyuntura actual.`;
 
   return `
     <div class="pb"><div class="pb-lbl" style="color:#DB2777;background:rgba(219,39,119,.08);border-left-color:#DB2777">IPE · Global</div>
     <div class="pb-val" style="color:#DB2777">${fmtP(d.ipe)}</div>
-    <p class="pb-desc">Índice de Percepción Económica en <strong>${d.label}</strong>${prev ? `, ${d.ipe>prev.ipe?'mejorando':'empeorando'} ${Math.abs(d.ipe-prev.ipe).toFixed(1)} pts` : ''}.</p></div>
+    <p class="pb-desc">Índice de Percepción Económica en <strong>${d.label}</strong>${prev ? (Math.abs(d.ipe-prev.ipe) < 0.05 ? ', sin cambios' : `, ${d.ipe>prev.ipe?'mejorando':'empeorando'} ${Math.abs(d.ipe-prev.ipe).toFixed(1)} pts`) : ''}.</p></div>
     <div class="pb"><div class="pb-lbl" style="color:#7C3AED;background:rgba(124,58,237,.08);border-left-color:#7C3AED">ISA · Actual</div>
     <div class="pb-val" style="color:#7C3AED">${fmtP(d.isa)}</div>
     <p class="pb-desc">Valoración de la situación económica <strong>actual</strong>. ${d.isa > 0 ? 'Más encuestados perciben mejora que deterioro.' : 'Más encuestados perciben deterioro que mejora.'}</p></div>
     <div class="pb"><div class="pb-lbl" style="color:#005F73;background:rgba(0,95,115,.08);border-left-color:#005F73">ISF · Futura</div>
     <div class="pb-val" style="color:#005F73">${fmtP(d.isf)}</div>
-    <p class="pb-desc">Expectativa sobre la situación futura. ${d.isf > d.isa ? 'Más optimismo sobre el futuro que sobre el presente.' : 'Menos optimismo sobre el futuro que sobre el presente.'}</p></div>
+    <p class="pb-desc">Expectativa sobre la situación futura. ${Math.abs(brecha) < 0.05 ? 'El mismo optimismo sobre el futuro que sobre el presente.' : brecha > 0 ? 'Más optimismo sobre el futuro que sobre el presente.' : 'Menos optimismo sobre el futuro que sobre el presente.'}</p></div>
     <div class="ctx" style="background:${dk()?'#2A1A2E':'rgba(219,39,119,.04)'};border-left-color:#DB2777"><p>${analysis}</p></div>`;
 }
 
@@ -1051,7 +1069,7 @@ function buildGenericPanel(S, idx, id, color, fmt, analysisFn){
   hd.style.background = id === 'tc' ? (dk()?'#2A1A0A':'#78350F') :
                          id === 'pib' ? (dk()?'#0A2A2A':'#134E4A') :
                          id === 'rin' ? (dk()?'#0A1A2A':'#1E3A5F') : color;
-  hd.innerHTML = `<span class="panel-hd-t">Lectura del indicador</span><span class="panel-hd-d" style="color:${color};background:${color}22">${S[idx].label}</span>`;
+  hd.innerHTML = `<span class="panel-hd-t">Lectura del indicador</span><span class="panel-hd-d" style="color:#fff;background:rgba(255,255,255,.16)">${S[idx].label}</span>`;
   panel.appendChild(hd);
   const body = el('div','panel-body');
   body.innerHTML = genericPanelHTML(S, idx, color, fmt, analysisFn);
@@ -1074,7 +1092,7 @@ function genericPanelHTML(S, idx, color, fmt, analysisFn){
   return `
     <div class="pb"><div class="pb-lbl" style="color:${color};background:${color}14;border-left-color:${color}">Mediana</div>
     <div class="pb-val" style="color:${color}">${fmt(d.mediana)}</div>
-    <p class="pb-desc">En <strong>${d.label}</strong>, expectativa mediana para <strong>${d.target}</strong>${prev?`, ${dMed>=0?'subiendo':'bajando'} ${typeof d.mediana === 'number' && d.mediana > 100 ? Math.round(Math.abs(dMed)).toLocaleString() : Math.abs(dMed).toFixed(2)}`:''} vs. mes anterior.</p></div>
+    <p class="pb-desc">En <strong>${d.label}</strong>, expectativa mediana para <strong>${d.target}</strong>${prev?(Math.abs(dMed)<0.005?', sin cambios':`, ${dMed>0?'subiendo':'bajando'} ${typeof d.mediana === 'number' && d.mediana > 100 ? Math.round(Math.abs(dMed)).toLocaleString() : Math.abs(dMed).toFixed(2)}`):''} vs. mes anterior.</p></div>
     <div class="pb"><div class="pb-lbl" style="color:#C71E1D;background:rgba(199,30,29,.08);border-left-color:#C71E1D">Decil extremo alto</div>
     <div class="pb-val" style="color:#C71E1D">${fmt(d.decil9)}</div>
     <p class="pb-desc">10% de encuestados con la expectativa más alta.</p></div>
@@ -1091,10 +1109,12 @@ function bandSeries(S, keyLo, keyHi, bandColor){
     type:'custom', name:'_band',
     renderItem:function(params,api){
       if(params.dataIndex!==0) return;
-      var pts=[];
-      for(var i=0;i<S.length;i++) pts.push(api.coord([i,S[i][keyHi]]));
-      for(var i=S.length-1;i>=0;i--) pts.push(api.coord([i,S[i][keyLo]]));
-      return {type:'polygon',shape:{points:pts},style:{fill:bandColor}};
+      var tramos=[], t=null;   // un polígono por tramo sin huecos
+      S.forEach(function(x,i){ if(x[keyHi]==null||x[keyLo]==null) t=null; else { if(!t) tramos.push(t=[]); t.push(i); } });
+      return {type:'group',children:tramos.map(function(tr){
+        var pts=tr.map(function(i){return api.coord([i,S[i][keyHi]]);}).concat(tr.slice().reverse().map(function(i){return api.coord([i,S[i][keyLo]]);}));
+        return {type:'polygon',shape:{points:pts},style:{fill:bandColor}};
+      })};
     },
     data:S.map(function(_,i){return[i,0]}), silent:true, z:0
   };
@@ -1125,7 +1145,7 @@ function lineSeries(name, data, color, width, type, dark, hasArea){
 
 function chartOption(labels, series, d, yFmt, tooltipFmt){
   return {
-    grid:{ left:55, right:20, top:20, bottom:40 },
+    grid:{ left:55, right:20, top:20, bottom:52 },
     xAxis:{
       type:'category', data:labels,
       axisLine:{ lineStyle:{ color:d?'#2A3A50':'#E2E8F0' }},
@@ -1162,17 +1182,18 @@ function tooltipLine(p, fmt){
   </div>`;
 }
 
+const COLORS_MAP = {
+  inflacion:{mediana:'#005F73',decil9:'#C71E1D',decil1:'#0A9396'},
+  tc:{mediana:'#EE9B00',decil9:'#C71E1D',decil1:'#0A9396'},
+  pib:{mediana:'#0A9396',decil9:'#0A9396',decil1:'#C71E1D'},
+  rin:{mediana:'#005F73',decil9:'#0A9396',decil1:'#C71E1D'},
+  percepcion:{ipe:'#DB2777',isa:'#7C3AED',isf:'#005F73'},
+};
+
 function toggleKey(section, key){
   const keys = activeKeys[section];
   if(keys.has(key)){ if(keys.size === 1) return; keys.delete(key); }
   else keys.add(key);
-  const COLORS_MAP = {
-    inflacion:{mediana:'#005F73',decil9:'#C71E1D',decil1:'#0A9396'},
-    tc:{mediana:'#EE9B00',decil9:'#C71E1D',decil1:'#0A9396'},
-    pib:{mediana:'#0A9396',decil9:'#0A9396',decil1:'#C71E1D'},
-    rin:{mediana:'#005F73',decil9:'#0A9396',decil1:'#C71E1D'},
-    percepcion:{ipe:'#DB2777',isa:'#7C3AED',isf:'#005F73'},
-  };
   syncPills(section, COLORS_MAP[section]);
   rebuildChart(section);
 }

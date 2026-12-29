@@ -244,6 +244,14 @@
       "mediana": -1.25,
       "decil1": -2.94,
       "decil9": 1.0
+    },
+    {
+      "survey_month": "2026-11",
+      "label": "Nov 2026",
+      "target": "Año 2027",
+      "mediana": -1.5,
+      "decil1": -2.5,
+      "decil9": -0.7
     }
   ],
   "series_actual": [
@@ -440,6 +448,14 @@
       "decil9": 1.13
     },
     {
+      "survey_month": "2026-01",
+      "label": "Ene 2026",
+      "target": "Año 2026",
+      "mediana": 0.05,
+      "decil1": -2.07,
+      "decil9": 2.0
+    },
+    {
       "survey_month": "2026-02",
       "label": "Feb 2026",
       "target": "Año 2026",
@@ -510,6 +526,14 @@
       "mediana": -3.0,
       "decil1": -3.68,
       "decil9": -1.66
+    },
+    {
+      "survey_month": "2026-11",
+      "label": "Nov 2026",
+      "target": "Año 2026",
+      "mediana": -3.0,
+      "decil1": -3.5,
+      "decil9": -2.5
     }
   ]
 }
